@@ -23,12 +23,27 @@ MAX_CHARS = 200
 
 
 def build_line() -> str:
-    """Join the fragments into the single prediction sentence."""
-    return "".join(FRAGMENTS)
+    """Join the fragments into the single prediction sentence.
+
+    The fragments are joined with no separator: each carries
+    its own trailing space where the sentence needs one, so
+    the joined text is exactly the 196 characters the gate
+    measures and the judge reads.
+    """
+    line = "".join(FRAGMENTS)
+    if line != line.strip():
+        raise ValueError("fragments must not add edge whitespace")
+    return line
 
 
 def check_gate(text: str) -> None:
-    """Raise unless the text satisfies every published gate rule."""
+    """Raise unless the text satisfies every published gate rule.
+
+    The gate is the contest's own: 1 to 200 characters, UTF-8,
+    one line, not only whitespace. Checking here, before the
+    write, means a fragment edit that breaks the gate fails
+    loudly at build time instead of silently at scoring.
+    """
     size = len(text)
     if size < MIN_CHARS or size > MAX_CHARS:
         raise ValueError(f"length {size} outside {MIN_CHARS}-{MAX_CHARS}")
